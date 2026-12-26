@@ -1,0 +1,34 @@
+import { chromium } from 'playwright-core';
+import { join } from 'node:path';
+const root = process.cwd();
+const shots = join(root, 'shots');
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-unsafe-swiftshader', '--no-proxy-server'] });
+const errors = [];
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 980 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+page.on('console', (m) => { if (m.type() === 'error') errors.push('CONSOLE: ' + m.text()); });
+page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message));
+await page.goto('file:///' + join(root, 'dist', 'index.html').replace(/\\/g, '/'), { waitUntil: 'load' });
+await page.waitForTimeout(9000);
+await page.evaluate(() => document.querySelector('#poster')?.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(800);
+await page.screenshot({ path: join(shots, 'r01-poster-panel.png') });
+const sec = await page.$('#poster');
+const box = await sec.boundingBox();
+await page.screenshot({ path: join(shots, 'r02-poster-section.png'), clip: box });
+// 关掉地图后，视角角标应自动禁用
+for (const b of await page.$$('.sw')) { if ((await b.innerText()).includes('路线地图')) { await b.click(); break; } }
+await page.waitForTimeout(600);
+const dis = await page.evaluate(() => Array.from(document.querySelectorAll('.sw')).map((b) => ({ t: b.textContent, on: b.classList.contains('on'), dis: b.hasAttribute('disabled') })));
+console.log('toggles after map off:', JSON.stringify(dis));
+console.log('preset on:', await page.evaluate(() => document.querySelector('.preset.on')?.textContent ?? 'none'));
+const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true });
+const mp = await m.newPage();
+await mp.goto('file:///' + join(root, 'dist', 'index.html').replace(/\\/g, '/'), { waitUntil: 'load' });
+await mp.waitForTimeout(6000);
+await mp.screenshot({ path: join(shots, 'r03-mobile-top.png') });
+await mp.evaluate(() => document.querySelector('#poster')?.scrollIntoView({ block: 'start' }));
+await mp.waitForTimeout(6000);
+await mp.screenshot({ path: join(shots, 'r04-mobile-poster.png') });
+console.log('errors:', errors.length ? errors.join('\n') : 'none');
+await browser.close();

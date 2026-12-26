@@ -1,0 +1,31 @@
+{
+  "name": "velo-yearbook",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "prep:sample": "node scripts/prep-sample.mjs",
+    "build:demo": "npm run build && node scripts/sync-demo.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.1.0",
+    "fit-file-parser": "^1.9.4",
+    "gifenc": "^1.0.3",
+    "maplibre-gl": "^4.7.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vite-plugin-singlefile": "^2.0.3"
+  },
+  "description": "把一年的骑行轨迹叠成一张可发朋友圈的年度报告：支持 FIT/GPX、顽鹿/黑鸟同步、卫星光晕海报、同发动画导出"
+}

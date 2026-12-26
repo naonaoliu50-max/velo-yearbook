@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# 本地测试 / 截图 / 个人导出（不要提交）
+shots/
+我的数据/
+*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# 本地环境变量
+.env
+.env.*
